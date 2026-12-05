@@ -14,7 +14,7 @@ import {
 	setTooltip,
 } from 'obsidian';
 import type WikiWithSrcPlugin from './main';
-import { parseSourceRef, SourceRef } from './sourceRef';
+import { parseQuote, parseSourceRef, SourceRef } from './sourceRef';
 
 /** Turns a link to a source into a short mark that opens the source panel. */
 function setupMark(
@@ -40,7 +40,12 @@ export function sourceLinkPostProcessor(
 		if (!plugin.isWikiNote(ctx.sourcePath)) return;
 		for (const link of el.findAll('a.internal-link')) {
 			const ref = parseSourceRef(link.getAttribute('data-href') ?? '');
-			if (ref) setupMark(link, ref, plugin);
+			if (!ref) continue;
+			const rest = activeDocument.createRange();
+			rest.selectNodeContents(link.parentElement!);
+			rest.setStartAfter(link);
+			ref.quote = parseQuote(rest.toString());
+			setupMark(link, ref, plugin);
 		}
 	};
 }
@@ -56,7 +61,8 @@ class SourceMarkWidget extends WidgetType {
 	eq(other: SourceMarkWidget) {
 		return (
 			this.ref.chapter === other.ref.chapter &&
-			this.ref.anchor === other.ref.anchor
+			this.ref.anchor === other.ref.anchor &&
+			this.ref.quote === other.ref.quote
 		);
 	}
 
@@ -92,6 +98,9 @@ export function sourceLinkEditorExtension(plugin: WikiWithSrcPlugin) {
 					(range) => range.from <= end && range.to >= start,
 				);
 				if (ref && !isEdited) {
+					ref.quote = parseQuote(
+						state.sliceDoc(end, state.doc.lineAt(end).to),
+					);
 					builder.add(
 						start,
 						end,

@@ -9,6 +9,7 @@ import {
 } from 'obsidian';
 import { Paragraph, parseChapter } from './chapter';
 import type WikiWithSrcPlugin from './main';
+import { SearchBar } from './searchBar';
 import {
 	originalPath,
 	parseSourceRef,
@@ -49,7 +50,11 @@ export class SourceView extends ItemView {
 	async setState(state: Partial<SourceRef>, result: ViewStateResult) {
 		await super.setState(state, result);
 		if (state.chapter && state.anchor) {
-			this.ref = { chapter: state.chapter, anchor: state.anchor };
+			this.ref = {
+				chapter: state.chapter,
+				anchor: state.anchor,
+				quote: state.quote,
+			};
 			await this.render(this.ref);
 		}
 	}
@@ -78,6 +83,8 @@ export class SourceView extends ItemView {
 		const content = new Component();
 		const chapterEl = createDiv({ cls: 'wiki-with-src-chapter' });
 		const citations = new Map<string, HTMLDetailsElement>();
+		const paragraphs =
+			original === null ? [] : parseChapter(original, translation);
 		if (original === null) {
 			chapterEl.createDiv({
 				cls: 'pane-empty',
@@ -91,7 +98,7 @@ export class SourceView extends ItemView {
 				});
 			}
 			await Promise.all(
-				parseChapter(original, translation).map((paragraph) => {
+				paragraphs.map((paragraph) => {
 					const el = chapterEl.createDiv({
 						cls: 'wiki-with-src-paragraph',
 					});
@@ -120,13 +127,28 @@ export class SourceView extends ItemView {
 		this.citations = citations;
 		this.updateCitations();
 		this.contentEl.empty();
-		this.renderHeader(ref);
+		const header = this.renderHeader(ref);
 		this.contentEl.append(chapterEl);
+
+		const sentenceEls = chapterEl.findAll('.wiki-with-src-sentence');
+		const searchBar = new SearchBar(
+			header,
+			paragraphs.flatMap(({ sentences }) => sentences),
+			sentenceEls,
+			sentenceEls.findIndex((el) => el.closest('.is-cited')),
+		);
+		if (ref.quote) searchBar.searchQuote(ref.quote);
 		this.scrollToCited();
 	}
 
+	/** Scrolls to the quoted sentence, or to the cited paragraph. */
 	scrollToCited() {
-		this.contentEl.querySelector('.is-cited')?.scrollIntoView();
+		const sentence = this.contentEl.querySelector('.is-current');
+		if (sentence) {
+			sentence.scrollIntoView({ block: 'center' });
+		} else {
+			this.contentEl.querySelector('.is-cited')?.scrollIntoView();
+		}
 	}
 
 	private async read(path: string) {
@@ -156,6 +178,7 @@ export class SourceView extends ItemView {
 			update();
 		});
 		update();
+		return header;
 	}
 
 	private renderSentences(
