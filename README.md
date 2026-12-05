@@ -18,3 +18,31 @@ npm run lint
 ```
 
 Vault `Books` používá tuto složku přes junction `.obsidian/plugins/wiki-with-src`. Po změně plugin v Obsidianu vypni a zapni.
+
+GitHub Actions při každém pushi a PR spustí build a lint (`.github/workflows/build.yml`).
+
+## Release
+
+Release sestaví GitHub Actions (`.github/workflows/release.yml`) po pushnutí tagu. Tag musí být přesně verze z `manifest.json`, bez `v` (např. `1.0.1`). Jinak workflow skončí chybou.
+
+1. Pokud plugin potřebuje novější Obsidian, uprav ručně `minAppVersion` v `manifest.json` a commitni to.
+2. S čistým pracovním stromem zvyš verzi:
+   ```bash
+   npm version patch   # nebo minor / major
+   ```
+   Upraví verzi v `package.json`, `manifest.json` a `versions.json`, udělá commit a tag.
+3. Pushni commit i tag:
+   ```bash
+   git push --follow-tags
+   ```
+4. Na GitHubu v záložce *Actions* počkej na „Release Obsidian plugin“. Workflow založí **draft** release s `main.js`, `manifest.json` a `styles.css` a s automaticky vygenerovanými poznámkami.
+5. V *Releases* draft otevři, uprav poznámky a klikni na **Publish release**. Dokud není publikovaný, uživatelé ho nevidí.
+
+První verzi `1.0.0` (už je v `manifest.json`) vydáš bez `npm version`:
+
+```bash
+git tag -a 1.0.0 -m 1.0.0
+git push origin 1.0.0
+```
+
+Pokud release spadne s chybou 403, nastav v repozitáři *Settings → Actions → General → Workflow permissions* na „Read and write permissions“.
