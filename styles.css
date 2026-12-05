@@ -1,4 +1,4 @@
-.wiki-with-src-mark {
+.wiki-with-src-mark.internal-link {
 	margin-inline-start: 0.15em;
 	font-size: var(--font-smallest);
 	color: var(--text-faint);
@@ -7,19 +7,39 @@
 }
 
 .wiki-with-src-view.view-content {
-	padding-top: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
 }
 
 .wiki-with-src-header {
-	position: sticky;
-	top: 0;
-	z-index: 1;
 	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
 	align-items: center;
 	justify-content: space-between;
-	padding: var(--size-4-2) 0;
-	background-color: var(--background-secondary);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-bottom: 1px solid var(--background-modifier-border);
 	color: var(--text-muted);
+}
+
+.wiki-with-src-search {
+	display: flex;
+	flex: 1 0 100%;
+	gap: var(--size-4-2);
+	align-items: center;
+	font-size: var(--font-ui-smaller);
+}
+
+.wiki-with-src-search .search-input-container {
+	flex: 1;
+}
+
+.wiki-with-src-chapter {
+	flex: 1;
+	padding: 0 var(--size-4-3) var(--size-4-8);
+	overflow-y: auto;
 }
 
 .wiki-with-src-warning {
@@ -30,8 +50,6 @@
 	margin-block: var(--size-4-2);
 	padding-inline-start: var(--size-4-2);
 	border-inline-start: 3px solid transparent;
-	/* Height of the sticky header. */
-	scroll-margin-top: 56px;
 }
 
 .wiki-with-src-paragraph.is-cited {
@@ -58,7 +76,16 @@
 	font-style: italic;
 }
 
+.wiki-with-src-sentence.is-found {
+	background-color: color-mix(in srgb, var(--color-yellow) 30%, transparent);
+}
+
+.wiki-with-src-sentence.is-current {
+	outline: 2px solid var(--interactive-accent);
+}
+
 .is-open > .wiki-with-src-original,
+.is-found-original > .wiki-with-src-original,
 .show-originals .wiki-with-src-original {
 	display: block;
 }
