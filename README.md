@@ -8,6 +8,16 @@ Obsidian plugin pro čtení wiki ve vaultu `Books`. Klik na odkaz na zdroj (`[[G
 - Ctrl+klik na odkaz otevře německý soubor.
 - Řádek N překladu musí odpovídat řádku N originálu.
 
+## Čtení knihy
+
+Ikona **Číst knihu** v ribbonu (nebo stejnojmenný příkaz) otevře panel **Čtení**. V jeho hlavičce:
+
+- tlačítko s číslem knihy (`GA 115`) nabídne knihy; bez překladu jsou označené „(jen DE)“,
+- tlačítko s kapitolou nabídne kapitoly podle obsahu knihy, první položka je **Obsah**,
+- ← / → přejdou na předchozí / další kapitolu.
+
+Kliknutím na kapitolu v obsahu se kapitola otevře v panelu. Panel si pamatuje knihu, kapitolu a první viditelný odstavec a při dalším otevření pokračuje tam. Hledání, DE a odkazy na wiki fungují stejně jako ve Zdroji. Klik na odkaz ve wiki mění jen panel Zdroj.
+
 ## Vývoj
 
 ```bash

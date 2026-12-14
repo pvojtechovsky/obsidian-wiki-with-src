@@ -14,6 +14,11 @@ export function parseSourceRef(linktext: string): SourceRef | null {
 	return match ? { chapter: match[1]!, anchor: match[2]! } : null;
 }
 
+/** The chapter of a link without an anchor, e.g. `GA115C02_cz` → `GA115C02`. */
+export function parseChapterLink(linktext: string): string | null {
+	return /^(GA\d+[A-Z]\w*?)(?:_cz)?$/.exec(linktext)?.[1] ?? null;
+}
+
 /** Finds the quote right after a link, e.g. ` (pozn. 3) „um dem …“`. */
 export function parseQuote(textAfterLink: string): string | undefined {
 	return /^\s*(?:\([^)]*\)\s*)?„([^“]+)“/.exec(textAfterLink)?.[1];
@@ -30,7 +35,10 @@ export function translationPath(
 	return `${settings.translationFolder}/${bookFolder(chapter)}/${chapter}_cz.md`;
 }
 
-/** `GA115C02` → `GA 115` */
-function bookFolder(chapter: string) {
+/**
+ * The book of a chapter, `GA115C02` → `GA 115`. The contents of a book has
+ * the same id as the book, so `GA 115` → `GA 115`.
+ */
+export function bookFolder(chapter: string) {
 	return chapter.replace(/^GA(\d+).*/, 'GA $1');
 }

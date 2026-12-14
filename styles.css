@@ -94,3 +94,24 @@
 	color: var(--text-faint);
 	font-size: var(--font-smallest);
 }
+
+.wiki-with-src-title {
+	display: flex;
+	flex: 1;
+	gap: var(--size-4-1);
+	align-items: center;
+	min-width: 0;
+}
+
+.wiki-with-src-title > button {
+	flex-shrink: 0;
+}
+
+.wiki-with-src-title > .wiki-with-src-chapter-button {
+	display: block;
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
