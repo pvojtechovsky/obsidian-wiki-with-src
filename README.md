@@ -25,11 +25,33 @@ npm install
 npm run dev    # průběžný překlad do main.js
 npm run build  # kontrola typů a produkční main.js
 npm run lint
+npm test       # testy src/*.test.ts (node --test)
 ```
 
-Vault `Books` používá tuto složku přes junction `.obsidian/plugins/wiki-with-src`. Po změně plugin v Obsidianu vypni a zapni.
+### Plugin ve vaultu
 
-GitHub Actions při každém pushi a PR spustí build a lint (`.github/workflows/build.yml`).
+Build po každém úspěšném překladu zkopíruje `main.js`, `manifest.json` a `styles.css` do složky `OBSIDIAN_PLUGIN_DIR`. Proměnnou nastav v prostředí, nebo v souboru `.env` (není v gitu):
+
+```
+OBSIDIAN_PLUGIN_DIR=/ws/ObsidianTexts/Books/.obsidian/plugins/wiki-with-src
+```
+
+Při `npm run dev` pak po změně stačí plugin v Obsidianu vypnout a zapnout.
+
+- Obsidian běží jako flatpak a vidí jen složku vaultu. Odkaz (symlink) z vaultu do tohoto projektu proto nefunguje a Obsidian se kvůli němu nespustí.
+- Plugin ve vaultu nesmí spravovat BRAT, jinak ho při startu přepíše verzí z GitHubu.
+
+### Ladění
+
+Chyby pluginu jsou v konzoli Obsidianu (Ctrl+Shift+I). Aby ji mohl číst i agent, spusť Obsidian s `--remote-debugging-port=9222` (u flatpaku `flatpak run md.obsidian.Obsidian --remote-debugging-port=9222`). Výraz v běžícím Obsidianu pak vyhodnotí `scripts/obsidian-eval.mjs` a vypíše i chyby z konzole:
+
+```bash
+node scripts/obsidian-eval.mjs 'app.plugins.plugins["wiki-with-src"]?.manifest.version'
+```
+
+Skript spustí v Obsidianu libovolný kód. Po změně pluginu ho znovu načte např. `app.plugins.disablePlugin("wiki-with-src").then(() => app.plugins.enablePlugin("wiki-with-src"))`.
+
+GitHub Actions při každém pushi a PR spustí build, lint a testy (`.github/workflows/build.yml`).
 
 ## Release
 

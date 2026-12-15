@@ -1,0 +1,5 @@
+- Data the plugin reads (books, chapters, translations, anchors `^pNNN`): /ws/ObsidianTexts/Books/CLAUDE.md
+- Obsidian API: node_modules/obsidian/obsidian.d.ts (after `npm install`)
+- Commands, deploying into the vault, debugging: README.md, section Vývoj
+- Checking a change in the running Obsidian (plugin reload, state, console errors): scripts/obsidian-eval.mjs
+- Code conventions: CODING_STANDARDS.md

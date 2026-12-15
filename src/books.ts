@@ -1,14 +1,7 @@
 import { App, TFolder } from 'obsidian';
+import { ChapterEntry, parseBookContents } from './bookContents';
 import { WikiWithSrcSettings } from './settings';
 import { originalPath, translationPath } from './sourceRef';
-
-export interface ChapterEntry {
-	/** E.g. `GA9C01_1`. */
-	id: string;
-	/** Short number, e.g. `1.1`, or `A1` for a preface. */
-	label: string;
-	title: string;
-}
 
 /**
  * A book with its chapters, as listed in its contents, e.g. `GA 115/GA 115.md`.
@@ -47,17 +40,10 @@ export async function readBook(
 	const translation = await readFile(app, translationPath(settings, id));
 	const text =
 		translation ?? (await readFile(app, originalPath(settings, id))) ?? '';
-	const title = /^# (.+)$/m.exec(text)?.[1];
-	const chapters = [
-		...text.matchAll(/\[\[(GA\d+[A-Z]\w*?)(?:_cz)?\|([^\]]+)\]\]/g),
-	].map(([, chapter, chapterTitle]) => ({
-		id: chapter!,
-		label: chapterLabel(chapter!),
-		title: withoutGlosses(chapterTitle!),
-	}));
+	const { title, chapters } = parseBookContents(text);
 	return {
 		id,
-		title: title ? withoutGlosses(title) : id,
+		title: title ?? id,
 		translated: translation !== null,
 		chapters,
 	};
@@ -65,18 +51,4 @@ export async function readBook(
 
 function bookNumber(id: string) {
 	return Number(id.replace(/\D/g, ''));
-}
-
-/** `GA9C01_1` → `1.1`, `GA9A02` → `A2` */
-function chapterLabel(id: string) {
-	const match = /^GA\d+([A-Z])(\d+)((?:_\d+)*)$/.exec(id);
-	if (!match) return id;
-	const [, kind, number, parts] = match;
-	const label = `${Number(number)}${parts!.replace(/_/g, '.')}`;
-	return kind === 'C' ? label : `${kind}${label}`;
-}
-
-/** Drops the German words added to the translation, e.g. `bytost ⟨Wesenheit⟩`. */
-function withoutGlosses(text: string) {
-	return text.replace(/\s*⟨[^⟩]*⟩/g, '').trim();
 }
