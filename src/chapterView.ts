@@ -3,14 +3,19 @@ import {
 	ItemView,
 	Keymap,
 	MarkdownRenderer,
+	Menu,
+	Notice,
 	TFile,
 	WorkspaceLeaf,
 } from 'obsidian';
 import { readFile } from './books';
 import { Paragraph, parseChapter } from './chapter';
+import { joinParagraphs } from './copyText';
 import type WikiWithSrcPlugin from './main';
 import { SearchBar } from './searchBar';
 import { originalPath, parseSourceRef, translationPath } from './sourceRef';
+
+type Language = 'de' | 'cs';
 
 /**
  * Side panel with the Czech text of a chapter: the German original of the
@@ -22,6 +27,7 @@ export abstract class ChapterView extends ItemView {
 	/** The "cited in" element of each paragraph, by its link, e.g. `GA115C02#^p015`. */
 	private citations = new Map<string, HTMLDetailsElement>();
 	private renderCount = 0;
+	private translated = false;
 
 	constructor(
 		leaf: WorkspaceLeaf,
@@ -37,6 +43,9 @@ export abstract class ChapterView extends ItemView {
 		this.renderEmpty();
 		this.registerDomEvent(this.contentEl, 'click', (evt) =>
 			this.onClick(evt),
+		);
+		this.registerDomEvent(this.contentEl, 'contextmenu', (evt) =>
+			this.onContextMenu(evt),
 		);
 		this.registerEvent(
 			this.app.metadataCache.on('resolved', () => this.updateCitations()),
@@ -109,6 +118,7 @@ export abstract class ChapterView extends ItemView {
 		if (this.content) this.removeChild(this.content);
 		this.content = this.addChild(content);
 		this.citations = citations;
+		this.translated = translation !== null;
 		this.updateCitations();
 		this.contentEl.empty();
 		const header = this.renderHeader(renderTitle);
@@ -241,7 +251,112 @@ export abstract class ChapterView extends ItemView {
 		}
 		// A click that ends a text selection does not toggle the original.
 		if (activeWindow.getSelection()?.isCollapsed === false) return;
+		// Hiding the original would prevent selecting its word by a double click.
+		if (target.closest('.wiki-with-src-original')) return;
 		const sentence = target.closest('.wiki-with-src-sentence');
 		sentence?.classList.toggle('is-open');
 	}
+
+	/** Offers copying of the selected sentences, or of the clicked one and its paragraph. */
+	private onContextMenu(evt: MouseEvent) {
+		const target = evt.target as HTMLElement;
+		if (!target.closest('.wiki-with-src-chapter')) return;
+		const clicked = target.closest<HTMLElement>('.wiki-with-src-sentence');
+		const selected = this.selectedSentences();
+		const menu = new Menu();
+		const addCopy = (title: string, text: string) => {
+			if (text === '') return;
+			menu.addItem((item) =>
+				item
+					.setTitle(title)
+					.setIcon('copy')
+					.onClick(() => void this.copy(text)),
+			);
+		};
+		const addLanguages = (what: string, sentences: HTMLElement[]) => {
+			addCopy(`Kopírovat ${what}německy`, copiedText(sentences, 'de'));
+			if (this.translated) {
+				addCopy(`Kopírovat ${what}česky`, copiedText(sentences, 'cs'));
+			}
+		};
+
+		if (selected.length > 0 && (!clicked || selected.includes(clicked))) {
+			const selection = this.contentEl.win.getSelection();
+			addCopy('Kopírovat výběr', selection?.toString().trim() ?? '');
+			menu.addSeparator();
+			addLanguages('vybrané věty ', selected);
+		} else if (clicked) {
+			addLanguages('', [clicked]);
+			menu.addSeparator();
+			addLanguages(
+				'odstavec ',
+				clicked.parentElement!.findAll('.wiki-with-src-sentence'),
+			);
+		} else {
+			return;
+		}
+		evt.preventDefault();
+		menu.showAtMouseEvent(evt);
+	}
+
+	private selectedSentences() {
+		const selection = this.contentEl.win.getSelection();
+		if (!selection || selection.isCollapsed) return [];
+		const range = selection.getRangeAt(0);
+		return this.contentEl
+			.findAll('.wiki-with-src-sentence')
+			.filter((el) => isTextInRange(el, range));
+	}
+
+	private async copy(text: string) {
+		try {
+			await this.contentEl.win.navigator.clipboard.writeText(text);
+			new Notice('Zkopírováno');
+		} catch (error) {
+			console.error('wiki-with-src: copying failed', error);
+			new Notice('Kopírování se nezdařilo.');
+		}
+	}
+}
+
+/** Whether the range contains some text of the element, not just its edge. */
+function isTextInRange(el: HTMLElement, range: Range) {
+	if (!range.intersectsNode(el)) return false;
+	const common = el.doc.createRange();
+	common.selectNodeContents(el);
+	if (range.compareBoundaryPoints(Range.START_TO_START, common) > 0) {
+		common.setStart(range.startContainer, range.startOffset);
+	}
+	if (range.compareBoundaryPoints(Range.END_TO_END, common) < 0) {
+		common.setEnd(range.endContainer, range.endOffset);
+	}
+	return common.toString().trim() !== '';
+}
+
+/** Plain text of rendered sentences in one language. */
+function copiedText(sentences: HTMLElement[], language: Language) {
+	const paragraphs = new Map<Element | null, HTMLElement[]>();
+	for (const el of sentences) {
+		const paragraph = paragraphs.get(el.parentElement) ?? [];
+		paragraphs.set(el.parentElement, [...paragraph, el]);
+	}
+	return joinParagraphs(
+		[...paragraphs.values()].map((els) =>
+			els.map((el) => {
+				// Without an original, the text is the same in both languages.
+				const original =
+					language === 'de'
+						? el.querySelector('.wiki-with-src-original')
+						: null;
+				const text = (original ?? el.firstElementChild!).cloneNode(
+					true,
+				) as HTMLElement;
+				text.findAll('sup').forEach((mark) => mark.remove());
+				return {
+					text: text.textContent ?? '',
+					ownLine: text.querySelector('h1,h2,h3,h4,h5,h6,li') !== null,
+				};
+			}),
+		),
+	);
 }

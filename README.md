@@ -2,11 +2,20 @@
 
 Obsidian plugin pro čtení wiki ve vaultu `Books`. Klik na odkaz na zdroj (`[[GA115C02#^p015]]`) otevře v postranním panelu český překlad kapitoly na citovaném odstavci.
 
-- Klik na větu v panelu ukáže její německý originál, tlačítko **DE** ho ukáže u všech vět.
+- Klik na českou větu v panelu ukáže nebo skryje její německý originál, tlačítko **DE** ho ukáže u všech vět.
 - Když za odkazem stojí citát (`[[GA9C01_4#^p040]] „Er ist von Lebenskraft durchdrungen…“`), panel ho sám najde a zvýrazní.
 - Vyhledávací pole hledá v celé kapitole česky i německy. Enter přejde na další výskyt, Shift+Enter na předchozí.
 - Ctrl+klik na odkaz otevře německý soubor.
 - Řádek N překladu musí odpovídat řádku N originálu.
+
+## Kopírování textu
+
+V panelech Zdroj i Čtení jde text vybrat myší a zkopírovat Ctrl+C. Pravý klik nabídne kopírování v němčině nebo v češtině, i když německý originál není zobrazený:
+
+- na větě: celá věta nebo celý odstavec,
+- na výběru: samotný výběr, nebo všechny věty, do kterých výběr zasahuje.
+
+Věty a odstavce se z nabídky kopírují jako souvislý text bez značek poznámek pod čarou.
 
 ## Čtení knihy
 
@@ -16,7 +25,7 @@ Ikona **Číst knihu** v ribbonu (nebo stejnojmenný příkaz) otevře panel **�
 - tlačítko s kapitolou nabídne kapitoly podle obsahu knihy, první položka je **Obsah**,
 - ← / → přejdou na předchozí / další kapitolu.
 
-Kliknutím na kapitolu v obsahu se kapitola otevře v panelu. Panel si pamatuje knihu, kapitolu a první viditelný odstavec a při dalším otevření pokračuje tam. Hledání, DE a odkazy na wiki fungují stejně jako ve Zdroji. Klik na odkaz ve wiki mění jen panel Zdroj.
+Kliknutím na kapitolu v obsahu se kapitola otevře v panelu. Panel si pamatuje knihu, kapitolu a první viditelný odstavec a při dalším otevření pokračuje tam. Hledání, DE, kopírování a odkazy na wiki fungují stejně jako ve Zdroji. Klik na odkaz ve wiki mění jen panel Zdroj.
 
 ## Vývoj
 
