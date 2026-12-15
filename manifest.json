@@ -1,7 +1,7 @@
 {
 	"id": "wiki-with-src",
 	"name": "Wiki with sources",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"minAppVersion": "1.13.0",
 	"description": "Shows the Czech translation and the German original of passages cited in the wiki.",
 	"author": "Pavel Vojtěchovský",
