@@ -6,6 +6,7 @@ Obsidian plugin pro čtení wiki ve vaultu `Books`. Klik na odkaz na zdroj (`[[G
 - Když za odkazem stojí citát (`[[GA9C01_4#^p040]] „Er ist von Lebenskraft durchdrungen…“`), panel ho sám najde a zvýrazní.
 - Vyhledávací pole hledá v celé kapitole česky i německy. Enter přejde na další výskyt, Shift+Enter na předchozí.
 - Ctrl+klik na odkaz otevře německý soubor.
+- Text v panelech Zdroj i Čtení má stejné písmo, velikost a řádkování jako editor Obsidianu.
 - Řádek N překladu musí odpovídat řádku N originálu.
 
 ## Kopírování textu

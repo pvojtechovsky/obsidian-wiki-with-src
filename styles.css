@@ -36,10 +36,14 @@
 	flex: 1;
 }
 
+/* The text looks the same as in the editor, including its font size. */
 .wiki-with-src-chapter {
 	flex: 1;
 	padding: 0 var(--size-4-3) var(--size-4-8);
 	overflow-y: auto;
+	font-family: var(--font-text);
+	font-size: var(--font-text-size);
+	line-height: var(--line-height-normal);
 	user-select: text;
 }
 
