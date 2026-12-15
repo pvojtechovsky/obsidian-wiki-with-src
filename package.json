@@ -1,6 +1,6 @@
 {
 	"name": "wiki-with-src",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Shows the Czech translation and the German original of passages cited in the wiki",
 	"main": "main.js",
 	"type": "module",
